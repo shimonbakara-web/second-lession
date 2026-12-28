@@ -34,3 +34,6 @@ Thumbs.db
 # Editors
 .idea/
 *.swp
+
+# Claude Code local helper files
+.claude/
