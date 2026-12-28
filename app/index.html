@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>טבלת משימות חודשית</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <button id="prev-month" class="nav-btn" aria-label="החודש הקודם">→</button>
+    <h1 id="month-title">ינואר 2027</h1>
+    <button id="next-month" class="nav-btn" aria-label="החודש הבא">←</button>
+  </header>
+
+  <!-- Secondary toolbar: the table below is the main thing -->
+  <div class="toolbar">
+    <!-- Tag bank: create, edit and delete categories -->
+    <section class="panel tag-bank">
+      <h2 class="panel-title">בנק תגיות</h2>
+      <div id="tag-list" class="tag-list"></div>
+      <form id="tag-form" class="tag-form">
+        <input id="tag-name" type="text" placeholder="תגית חדשה..." autocomplete="off" required>
+        <div id="color-picker" class="color-picker"></div>
+        <button id="tag-submit" type="submit">הוסף תגית</button>
+        <button id="tag-cancel" type="button" class="secondary" hidden>ביטול</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">משימה חדשה</h2>
+      <form id="add-task-form" class="add-task">
+        <select id="new-task-tag" aria-label="קטגוריה"></select>
+        <input id="new-task-name" type="text" placeholder="שם המשימה..." autocomplete="off" required>
+        <button type="submit">הוסף משימה</button>
+      </form>
+    </section>
+  </div>
+
+  <p class="legend">
+    לחיצה על משבצת מחליפה מצב:
+    <span class="cell-sample"></span> ריק
+    <span class="cell-sample done">✓</span> בוצע
+    <span class="cell-sample missed">✗</span> לא בוצע
+  </p>
+
+  <div class="table-wrap">
+    <table id="task-table"></table>
+  </div>
+
+  <p id="empty-message" class="empty" hidden>אין עדיין משימות בחודש הזה. הוסף משימה למעלה.</p>
+
+  <script src="script.js"></script>
+</body>
+</html>
