@@ -7,7 +7,33 @@
   <title>טבלת משימות</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-loading">
+  <!-- Shown while the data loads from the cloud -->
+  <p class="loading-screen" role="status">טוען את הנתונים…</p>
+
+  <!-- Login screen (only when not logged in) -->
+  <section class="auth-screen" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card panel">
+      <h1 id="auth-title" class="auth-title">טבלת משימות</h1>
+      <p class="auth-intro">התחבר כדי לראות את אותן משימות בכל מכשיר.</p>
+      <label class="auth-label" for="auth-email">אימייל</label>
+      <input id="auth-email" type="email" autocomplete="email" required>
+      <label class="auth-label" for="auth-password">סיסמה</label>
+      <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
+      <div class="dialog-actions">
+        <button id="auth-login" type="submit">התחבר</button>
+        <button id="auth-signup" type="button" class="secondary">הרשמה</button>
+      </div>
+      <p id="auth-message" class="auth-message" role="status"></p>
+    </form>
+  </section>
+
+  <!-- Who is logged in + is everything saved in the cloud -->
+  <div class="account-bar">
+    <span id="sync-status" class="sync-status" role="status"></span>
+    <span id="user-email" class="user-email"></span>
+    <button id="sign-out" type="button" class="sign-out">התנתק</button>
+  </div>
   <!-- Top: week (or month) + arrows, week/month switch, and the legend -->
   <header class="top">
     <div class="month-nav">
@@ -97,6 +123,9 @@
     </form>
   </dialog>
 
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="script.js"></script>
+  <script src="cloud.js"></script>
 </body>
 </html>

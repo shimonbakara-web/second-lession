@@ -96,7 +96,11 @@ let editDays = [];                // days chosen in the dialog
 // ---- Saving and loading ----
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  const loaded = saved ? JSON.parse(saved) : {};
+  return normalizeData(saved ? JSON.parse(saved) : {});
+}
+
+// Makes sure saved data (from this browser or from the cloud) has every part we need.
+function normalizeData(loaded) {
   const result = {
     tags: loaded.tags || [],
     weeks: loaded.weeks || {},
@@ -158,8 +162,10 @@ function tagIdByName(d, name) {
   return tag ? tag.id : "";
 }
 
+// Saves in this browser, and (cloud.js) also in Supabase.
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (typeof scheduleCloudSave === "function") scheduleCloudSave();
 }
 
 function makeId() {
@@ -469,8 +475,13 @@ function currentWeek() {
 const confirmDialog = document.getElementById("confirm-dialog");
 let confirmResolve = null;
 
-function askToConfirm(text) {
+// options: button labels, and whether "ok" is a red (delete) button.
+function askToConfirm(text, options = {}) {
+  const ok = document.getElementById("confirm-ok");
   document.getElementById("confirm-text").textContent = text;
+  ok.textContent = options.ok || "מחק";
+  ok.classList.toggle("danger", options.danger !== false);
+  document.getElementById("confirm-cancel").textContent = options.cancel || "ביטול";
   confirmDialog.showModal();
   return new Promise(resolve => { confirmResolve = resolve; });
 }
@@ -749,5 +760,4 @@ handle.addEventListener("keydown", event => {
 });
 
 // ---- Start ----
-render();
-scrollToToday();
+// cloud.js starts the page: login first, then load the data, then render().
