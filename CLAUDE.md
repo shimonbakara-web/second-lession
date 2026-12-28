@@ -77,6 +77,7 @@ Listed in `.env.example` (names only). Real values live only in `.env`.
 2. **Explain before commit.** Before every commit, summarize the change in 2–3 simple Hebrew sentences. Then wait. I will explain it back in my own words. Only then commit.
 3. **Small commits.** One idea per commit. Clear commit message in English (for example: `Add customers table migration`).
 4. **Never commit secrets.** Never write a real key, token or password into any file except `.env`. Before every commit, run `git status` and check that `.env` is not staged. If you see a secret in a file, stop and tell me.
+   **Exception (approved):** the Supabase project URL and the Supabase **publishable** key (`sb_publishable_...`) may be in `app/config.js`, because the website needs them and they are public by design (RLS protects the data). The Supabase **secret** key (`sb_secret_...` / `service_role`) is never allowed outside `.env`.
 5. **Never print secrets.** Do not show the contents of `.env` in the chat. Read values from it only when a command needs them.
 6. **n8n workflows:** after you create or change a workflow in n8n, export its JSON into `n8n/workflows/<workflow-name>.json`. Remove credential secrets from the export (credential IDs/names are fine).
 7. **Database changes only through migrations.** Every schema change is a new SQL file in `db/migrations/`, named `NNN_short_description.sql` (for example `001_create_customers.sql`). Never edit an old migration that already ran. Add a new one.
