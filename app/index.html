@@ -3,53 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <title>טבלת משימות חודשית</title>
+  <meta name="color-scheme" content="light">
+  <title>טבלת משימות</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Top: week (or month) + arrows, week/month switch, and the legend -->
   <header class="top">
-    <button id="prev-month" class="nav-btn" aria-label="החודש הקודם">→</button>
-    <h1 id="month-title">ינואר 2027</h1>
-    <button id="next-month" class="nav-btn" aria-label="החודש הבא">←</button>
+    <div class="month-nav">
+      <button id="prev-month" class="nav-btn" aria-label="השבוע הקודם">→</button>
+      <h1 id="month-title"></h1>
+      <button id="next-month" class="nav-btn" aria-label="השבוע הבא">←</button>
+    </div>
+    <div class="view-controls">
+      <button id="go-today" type="button" class="today-btn" hidden>לשבוע הנוכחי</button>
+      <div class="view-switch" role="group" aria-label="תצוגה">
+        <button id="view-week" type="button" aria-pressed="true">שבוע</button>
+        <button id="view-month" type="button" aria-pressed="false">חודש</button>
+      </div>
+    </div>
+    <p class="legend">
+      <span class="legend-lead">לחיצה על משבצת מחליפה מצב:</span>
+      <span class="legend-item"><span class="cell-sample"></span> ריק</span>
+      <span class="legend-item"><span class="cell-sample done">✓</span> בוצע</span>
+      <span class="legend-item"><span class="cell-sample missed">✗</span> לא בוצע</span>
+      <span class="legend-item"><span class="cell-sample off"></span> לא ביום הזה</span>
+    </p>
   </header>
 
-  <!-- Secondary toolbar: the table below is the main thing -->
+  <!-- The main thing: the table -->
+  <main>
+    <div class="table-wrap">
+      <table id="task-table"></table>
+    </div>
+    <!-- Drag down to make the table taller. Double-click to reset. -->
+    <div id="resize-handle" class="resize-handle" role="separator" aria-orientation="horizontal"
+         tabindex="0" aria-label="שינוי גובה הטבלה" title="גרור כדי לשנות גובה · לחיצה כפולה מחזירה לגובה הרגיל">
+      <span class="grip"></span>
+    </div>
+    <p id="empty-message" class="empty" hidden></p>
+  </main>
+
+  <!-- Secondary tools, below the table -->
   <div class="toolbar">
+    <p class="month-hint">בתצוגה החודשית אפשר רק לסמן משבצות. כדי להוסיף משימה או לערוך אותה, עבור לתצוגה השבועית.</p>
+    <section class="panel add-task-panel">
+      <h2 class="panel-title">משימה חדשה</h2>
+      <form id="add-task-form" class="add-task">
+        <select id="new-task-tag" aria-label="קטגוריה"></select>
+        <input id="new-task-name" type="text" placeholder="שם המשימה" autocomplete="off" required>
+        <div class="days-row">
+          <span class="days-label">ימי ביצוע:</span>
+          <div id="new-task-days" class="day-picker" role="group" aria-label="ימי ביצוע"></div>
+        </div>
+        <button type="submit">הוסף משימה</button>
+      </form>
+    </section>
+
     <!-- Tag bank: create, edit and delete categories -->
     <section class="panel tag-bank">
       <h2 class="panel-title">בנק תגיות</h2>
       <div id="tag-list" class="tag-list"></div>
       <form id="tag-form" class="tag-form">
-        <input id="tag-name" type="text" placeholder="תגית חדשה..." autocomplete="off" required>
+        <input id="tag-name" type="text" placeholder="תגית חדשה" autocomplete="off" required>
         <div id="color-picker" class="color-picker"></div>
         <button id="tag-submit" type="submit">הוסף תגית</button>
         <button id="tag-cancel" type="button" class="secondary" hidden>ביטול</button>
       </form>
     </section>
-
-    <section class="panel">
-      <h2 class="panel-title">משימה חדשה</h2>
-      <form id="add-task-form" class="add-task">
-        <select id="new-task-tag" aria-label="קטגוריה"></select>
-        <input id="new-task-name" type="text" placeholder="שם המשימה..." autocomplete="off" required>
-        <button type="submit">הוסף משימה</button>
-      </form>
-    </section>
   </div>
 
-  <p class="legend">
-    לחיצה על משבצת מחליפה מצב:
-    <span class="cell-sample"></span> ריק
-    <span class="cell-sample done">✓</span> בוצע
-    <span class="cell-sample missed">✗</span> לא בוצע
-  </p>
+  <!-- Opens when you click a task name: choose its days -->
+  <dialog id="days-dialog" class="days-dialog" aria-labelledby="days-dialog-title">
+    <form id="days-form" class="panel">
+      <h2 id="days-dialog-title" class="panel-title"></h2>
+      <p class="dialog-hint">באילו ימים בשבוע מבצעים את המשימה?</p>
+      <div id="edit-task-days" class="day-picker" role="group" aria-label="ימי ביצוע"></div>
+      <div class="dialog-actions">
+        <button type="submit">שמור</button>
+        <button id="days-cancel" type="button" class="secondary">ביטול</button>
+      </div>
+    </form>
+  </dialog>
 
-  <div class="table-wrap">
-    <table id="task-table"></table>
-  </div>
-
-  <p id="empty-message" class="empty" hidden>אין עדיין משימות בחודש הזה. הוסף משימה למעלה.</p>
+  <!-- "Are you sure?" before deleting (works in every browser, unlike confirm()) -->
+  <dialog id="confirm-dialog" class="days-dialog" aria-labelledby="confirm-text">
+    <form id="confirm-form" class="panel">
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="dialog-actions">
+        <button id="confirm-ok" type="submit" class="danger">מחק</button>
+        <button id="confirm-cancel" type="button" class="secondary" autofocus>ביטול</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="script.js"></script>
 </body>

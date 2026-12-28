@@ -1,240 +1,157 @@
 /* ============================================================
-   Theme: "Calm night" – dark, soft, easy on the eyes
+   Theme: "Graph-paper notebook"
+   A light grid page, blue pen for ✓, red pencil for ✗,
+   a yellow highlighter on today, and a red margin line.
    All colors live here as variables, so they are easy to change.
    ============================================================ */
 :root {
-  --bg:            #0f141c;   /* page background */
-  --surface:       #161d29;   /* panels and the table */
-  --surface-2:     #1c2533;   /* header row, inputs */
-  --weekend:       #1b2330;   /* Friday and Saturday columns */
-  --line:          #263142;   /* thin borders */
-  --text:          #e6e9ef;
-  --text-muted:    #8a96a8;
-  --text-faint:    #5c6a7e;
+  --page:        #eef1f5;   /* desk under the sheet */
+  --sheet:       #fbfcfe;   /* the table "paper" */
+  --sheet-2:     #f3f6fa;   /* header row, count column */
+  --weekend:     #eef2f7;   /* Friday and Saturday: a little darker paper */
+  --grid:        #dbe3ee;   /* thin grid lines */
+  --grid-strong: #b9c6d8;   /* line between weeks */
+  --margin:      #e29a9a;   /* red notebook margin line */
 
-  --done:          #2dd4bf;   /* ✓ teal */
-  --done-bg:       rgba(45, 212, 191, 0.16);
-  --missed:        #fb9a7a;   /* ✗ soft peach */
-  --missed-bg:     rgba(251, 154, 122, 0.12);
-  --today:         #fbbf24;   /* gold glow */
-  --today-bg:      rgba(251, 191, 36, 0.08);
-  --accent:        #5eead4;
-  --accent-strong: #14b8a6;
+  --ink:         #1e3a8a;   /* blue pen */
+  --text:        #1f2a3d;
+  --text-muted:  #5b6b82;
+  --text-faint:  #8794a8;
 
-  --radius:        12px;
-  --cell:          38px;      /* size of a day cell */
-  --cat-col:       118px;     /* width of the category column */
-  --font: "Segoe UI", "Rubik", "Heebo", Arial, sans-serif;
+  --done-bg:     #dde6f7;   /* ✓ wash */
+  --missed:      #c2410c;   /* ✗ red pencil */
+  --missed-line: rgba(194, 65, 12, 0.16);
+  --highlight:   rgba(253, 224, 71, 0.42);  /* today: highlighter */
+  --highlight-edge: #e6b800;
+
+  --off:         #e9e3f7;   /* light purple: a day this task is not done on */
+  --empty:       #e2e7ee;   /* grey area under the tasks when the table is pulled down */
+
+  --cell:     34px;   /* width of a day cell (a full month fits a 1440px screen) */
+  --row:      46px;   /* every row has this same height (room for name + days line) */
+  --cat-col:  104px;  /* width of the category column */
+  --name-col: 136px;  /* min width of the task column */
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans Hebrew", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
-html { color-scheme: dark; }
-
 body {
   margin: 0;
-  padding: 28px 24px 48px;
+  padding: 28px 28px 56px;
   font-family: var(--font);
-  background:
-    radial-gradient(1200px 500px at 50% -200px, rgba(45, 212, 191, 0.08), transparent 70%),
-    var(--bg);
+  background: var(--page);
   color: var(--text);
   min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
 }
 
 button, input, select { font-family: inherit; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* ---- Header: month and arrows ---- */
+/* ---- Top: month + legend ---- */
 .top {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 0 auto 18px;
+}
+
+.month-nav {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
-  margin-bottom: 22px;
+  gap: 10px;
 }
 
 .top h1 {
   margin: 0;
-  min-width: 220px;
+  min-width: 6.5em;
   text-align: center;
-  font-size: 34px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.top h1 .year {
   font-weight: 300;
-  letter-spacing: 0.5px;
+  color: var(--text-faint);
 }
 
 .nav-btn {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text-muted);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--grid-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink);
   font-size: 18px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s;
 }
-.nav-btn:hover {
-  background: var(--surface-2);
-  color: var(--accent);
-  border-color: var(--accent-strong);
-}
+.nav-btn:hover { background: var(--done-bg); border-color: var(--ink); }
 
-/* ---- Secondary toolbar: tag bank + add task ---- */
-.toolbar {
+/* Week title is longer ("3–9 בינואר 2027"), so a bit smaller */
+.view-week .top h1 { font-size: 32px; min-width: 9em; }
+
+/* ---- Week / month switch + back to today ---- */
+.view-controls {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
-  max-width: 1100px;
-  margin: 0 auto 14px;
+  margin-bottom: 4px;
 }
 
-.panel {
-  flex: 1 1 320px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.panel-title {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  color: var(--text-faint);
-}
-
-/* Inputs and buttons shared by both panels */
-.panel input[type="text"],
-.panel select {
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
+.view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--grid-strong);
   border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 14px;
+  background: var(--sheet);
 }
-.panel input[type="text"]::placeholder { color: var(--text-faint); }
-.panel input[type="text"]:focus,
-.panel select:focus { border-color: var(--accent-strong); outline: none; }
-
-.panel button[type="submit"] {
-  height: 34px;
-  padding: 0 14px;
+.view-switch button {
+  height: 32px;
+  padding: 0 16px;
   border: none;
-  border-radius: 8px;
-  background: var(--accent-strong);
-  color: #04201c;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.panel button[type="submit"]:hover { background: var(--accent); }
-
-.panel button.secondary {
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
   font-size: 14px;
-  cursor: pointer;
-}
-.panel button.secondary:hover { color: var(--text); border-color: var(--text-faint); }
-
-/* ---- Tag bank ---- */
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.tag-list .no-tags {
-  color: var(--text-faint);
-  font-size: 13px;
-}
-
-/* A tag "chip". Text color is set by script.js for readability. */
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 6px 3px 10px;
-  border-radius: 999px;
-  font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.tag-list .tag { cursor: pointer; transition: transform 0.1s; }
-.tag-list .tag:hover { transform: translateY(-1px); }
-.tag-list .tag.editing { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
-
-.tag-delete {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.15);
-  color: inherit;
-  font-size: 10px;
-  line-height: 18px;
   cursor: pointer;
-  opacity: 0.7;
 }
-.tag-delete:hover { opacity: 1; background: rgba(0, 0, 0, 0.3); }
+.view-switch button:hover { color: var(--ink); }
+.view-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
-.tag-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.tag-form input[type="text"] { width: 150px; }
-
-.color-picker {
-  display: flex;
-  gap: 5px;
-}
-
-.color-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+.today-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--grid-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 0 0 2px var(--surface);
-  transition: transform 0.1s;
 }
-.color-dot:hover { transform: scale(1.15); }
-.color-dot.selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.today-btn:hover { background: var(--done-bg); border-color: var(--ink); }
 
-/* ---- Add task ---- */
-.add-task {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.add-task input[type="text"] { flex: 1 1 160px; }
-
-/* ---- Legend ---- */
 .legend {
-  max-width: 1100px;
-  margin: 0 auto 10px;
-  color: var(--text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  color: var(--text-muted);
   font-size: 13px;
 }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 
 .cell-sample {
   display: inline-flex;
@@ -242,58 +159,93 @@ button, input, select { font-family: inherit; }
   justify-content: center;
   width: 22px;
   height: 22px;
-  margin: 0 6px 0 2px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  vertical-align: middle;
+  border: 1px solid var(--grid-strong);
+  border-radius: 4px;
+  background: var(--sheet);
   font-weight: 700;
+  font-size: 14px;
 }
 
-/* ---- Table ---- */
+/* ---- The sheet (table) ---- */
 .table-wrap {
   max-width: 100%;
   overflow-x: auto;                 /* scroll sideways on small screens */
   -webkit-overflow-scrolling: touch;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overscroll-behavior-x: contain;
+  background: var(--empty);         /* shows only under the rows, when pulled down */
+  border: 1px solid var(--grid-strong);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 14px 30px -18px rgba(30, 58, 138, 0.35);
 }
 
 table {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
+  background: var(--sheet);
 }
 
+/* ---- Resize handle under the table ---- */
+.resize-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  background: var(--sheet-2);
+  border: 1px solid var(--grid-strong);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  cursor: ns-resize;
+  touch-action: none;               /* dragging must not scroll the page on a phone */
+  user-select: none;
+}
+.resize-handle .grip {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grid-strong);
+  transition: background-color 0.15s;
+}
+.resize-handle:hover .grip,
+.resize-handle.dragging .grip,
+.resize-handle:focus-visible .grip { background: var(--ink); }
+.resize-handle:focus-visible { outline-offset: -2px; }
+body.resizing { cursor: ns-resize; user-select: none; }
+
 th, td {
-  border-bottom: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--grid);
+  border-left: 1px solid var(--grid);
   text-align: center;
   padding: 0;
 }
 tbody tr:last-child th,
 tbody tr:last-child td { border-bottom: none; }
 
+/* Every row the same height, with or without the small days line */
+tbody tr { height: var(--row); }
+
+/* A slightly stronger line before each Sunday: one week = one block */
+.week-start { border-right: 1px solid var(--grid-strong); }
+
 thead th {
-  padding: 8px 2px 6px;
+  padding: 8px 0 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface-2);
+  color: var(--text);
+  background: var(--sheet-2);
+  border-bottom-color: var(--grid-strong);
+  font-variant-numeric: tabular-nums;
 }
 
 .weekday {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   font-weight: 400;
   font-size: 11px;
   color: var(--text-faint);
 }
 
-tbody tr:hover > * { background-color: rgba(255, 255, 255, 0.02); }
-
-/* First two columns: category and task name (stay visible when scrolling sideways) */
+/* ---- Sticky columns: category + task name ---- */
 .category {
   position: sticky;
   right: 0;
@@ -302,9 +254,38 @@ tbody tr:hover > * { background-color: rgba(255, 255, 255, 0.02); }
   min-width: var(--cat-col);
   max-width: var(--cat-col);
   padding: 6px 8px;
-  background: var(--surface);
+  background: var(--sheet);
 }
-thead .category { background: var(--surface-2); }
+thead .category { background: var(--sheet-2); }
+
+.task-name {
+  position: sticky;
+  right: var(--cat-col);
+  z-index: 2;
+  min-width: var(--name-col);
+  max-width: 220px;
+  padding: 4px 12px;
+  background: var(--sheet);
+  text-align: right;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  /* The notebook margin: a red double line between names and days */
+  border-left: 3px double var(--margin);
+}
+thead .category,
+thead .task-name {
+  z-index: 3;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--sheet-2);
+}
+thead .task-name { text-align: right; }
+tbody tr:hover .task-name { color: var(--ink); }
 
 /* The category picker looks like a tag. Colors are set by script.js. */
 .tag-select {
@@ -312,7 +293,7 @@ thead .category { background: var(--surface-2); }
   height: 26px;
   padding: 0 8px;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -324,26 +305,62 @@ thead .category { background: var(--surface-2); }
 .tag-select.no-tag {
   background: transparent;
   color: var(--text-faint);
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--grid-strong);
   font-weight: 400;
 }
-.tag-select option { background: var(--surface-2); color: var(--text); }
+.tag-select option { background: #fff; color: var(--text); }
 
-.task-name {
-  position: sticky;
-  right: var(--cat-col);
-  z-index: 2;
-  min-width: 150px;
-  padding: 6px 12px;
-  background: var(--surface);
-  text-align: right;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text);
+.task-line { display: flex; align-items: center; min-width: 0; }
+
+/* A long name never wraps to a second line: it ends with "…" */
+.task-name-btn,
+.task-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  box-shadow: -8px 0 12px -10px rgba(0, 0, 0, 0.8);  /* soft edge over scrolled days */
 }
-thead .task-name { background: var(--surface-2); color: var(--text-muted); }
+.delete-btn { flex: none; }
+
+/* Month view: the category is a plain chip (edit it in the week view) */
+.tag-chip {
+  display: block;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag-chip.no-tag { color: var(--text-faint); font-weight: 400; }
+
+/* The task name is a button: click it to choose the task's days */
+.task-name-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.task-name-btn:hover {
+  text-decoration: underline dotted var(--grid-strong);
+  text-underline-offset: 4px;
+}
+
+/* Small line under the name: the task's days, e.g. "א׳ ד׳" */
+.task-days {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #6d4fc2;   /* matches the purple of locked days, readable on white */
+}
 
 .delete-btn {
   margin-inline-start: 6px;
@@ -364,69 +381,313 @@ tr:hover .delete-btn,
 .day-cell {
   width: var(--cell);
   min-width: var(--cell);
-  height: var(--cell);
-  font-size: 16px;
+  height: var(--row);
+  font-size: 17px;
   font-weight: 700;
+  line-height: 1;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.12s, color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s, box-shadow 0.12s;
 }
-.day-cell:hover { background-color: rgba(94, 234, 212, 0.08); }
+.day-cell:hover { box-shadow: inset 0 0 0 2px rgba(30, 58, 138, 0.25); }
+.day-cell:active { box-shadow: inset 0 0 0 2px var(--ink); }
 
-/* Friday and Saturday columns: a gentle lighter tint */
+/* Week view: 7 wide columns with the full day name */
+.week-table .day-cell { min-width: 60px; font-size: 20px; }  /* the table stretches them on wide screens */
+.week-table thead th { padding: 8px 4px 6px; }
+.week-table .day-short { display: none; }
+.week-table .weekday { font-size: 12px; }
+#task-table:not(.week-table) .day-long,
+#task-table:not(.week-table) .day-short { display: none; }
+
+/* Friday and Saturday: a little darker paper */
 .weekend { background-color: var(--weekend); }
-thead th.weekend { color: var(--text-faint); }
+thead th.weekend { color: var(--text-muted); }
 
-/* Done ✓ and missed ✗ */
-.day-cell.done   { background-color: var(--done-bg);   color: var(--done); }
-.day-cell.missed { background-color: var(--missed-bg); color: var(--missed); }
-.cell-sample.done   { background: var(--done-bg);   color: var(--done);   border-color: transparent; }
-.cell-sample.missed { background: var(--missed-bg); color: var(--missed); border-color: transparent; }
-
-/* Today's column: gold glow */
-.today { background-color: var(--today-bg); box-shadow: inset 1px 0 0 var(--today), inset -1px 0 0 var(--today); }
-thead th.today {
-  color: var(--today);
-  box-shadow: inset 1px 0 0 var(--today), inset -1px 0 0 var(--today), inset 0 3px 0 var(--today);
+/* Today: a highlighter stripe down the column */
+.today {
+  background-color: var(--highlight);
+  box-shadow: inset 2px 0 0 var(--highlight-edge), inset -2px 0 0 var(--highlight-edge);
 }
-thead th.today .weekday { color: var(--today); }
+thead th.today {
+  color: var(--ink);
+  font-weight: 800;
+  background: linear-gradient(var(--highlight), var(--highlight)), var(--sheet-2);
+  box-shadow: inset 2px 0 0 var(--highlight-edge), inset -2px 0 0 var(--highlight-edge),
+              inset 0 3px 0 var(--highlight-edge);
+}
+thead th.today .weekday { color: var(--ink); }
+
+/* Done ✓: blue pen on a blue wash */
+.day-cell.done,
+.cell-sample.done {
+  background-color: var(--done-bg);
+  color: var(--ink);
+}
+/* Missed ✗: red pencil on light diagonal hatching */
+.day-cell.missed,
+.cell-sample.missed {
+  background-color: var(--sheet);
+  background-image: repeating-linear-gradient(135deg,
+    transparent 0 5px, var(--missed-line) 5px 6px);
+  color: var(--missed);
+}
+.cell-sample.done, .cell-sample.missed { border-color: transparent; }
+
+/* Locked day (task not planned for this weekday): light purple, no clicks */
+.day-cell.off,
+.cell-sample.off {
+  background-color: var(--off);
+  border-color: transparent;
+}
+.day-cell.off { cursor: not-allowed; }
+.day-cell.off:hover,
+.day-cell.off:active { box-shadow: none; }
+/* Keep today's edge visible on marked and locked cells */
+.day-cell.today.done,
+.day-cell.today.missed,
+.day-cell.today.off,
+.day-cell.today.off:hover {
+  box-shadow: inset 2px 0 0 var(--highlight-edge), inset -2px 0 0 var(--highlight-edge);
+}
 
 /* ---- Count column ---- */
 .count {
-  min-width: 76px;
-  padding: 0 10px;
+  min-width: 64px;
+  padding: 0 8px;
   font-size: 13px;
-  font-weight: 600;
   color: var(--text-muted);
-  background: var(--surface-2);
+  background: var(--sheet-2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  border-left: none;
+  border-right: 1px solid var(--grid-strong);
 }
+.count b { font-size: 15px; font-weight: 700; color: var(--ink); }
+.count .of { color: var(--text-faint); }
 
 .empty {
+  margin: 14px 0 0;
   text-align: center;
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
+
+/* ---- Secondary tools (below the table) ---- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--grid-strong);
+}
+
+.panel { flex: 1 1 340px; }
+
+/* Month view: tasks are added and edited only in the week view */
+.month-hint { display: none; flex-basis: 100%; margin: 0; font-size: 14px; color: var(--text-muted); }
+.view-month .month-hint { display: block; }
+.view-month .add-task-panel { display: none; }
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Inputs look like writing on a ruled line */
+.panel input[type="text"],
+.panel select {
+  height: 36px;
+  padding: 0 4px;
+  border: none;
+  border-bottom: 1px solid var(--grid-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+}
+.panel select { padding-left: 18px; cursor: pointer; }
+.panel input[type="text"]::placeholder { color: var(--text-faint); }
+.panel input[type="text"]:focus,
+.panel select:focus { border-bottom: 2px solid var(--ink); outline: none; }
+
+.panel button[type="submit"] {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.panel button[type="submit"]:hover { background: #172e6e; }
+
+.panel button.secondary {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--grid-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.panel button.secondary:hover { color: var(--text); border-color: var(--text-faint); }
+
+.add-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.add-task input[type="text"] { flex: 1 1 180px; }
+
+.days-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  flex-basis: 100%;
+}
+.days-label { font-size: 14px; color: var(--text-muted); }
+
+/* ---- Weekday picker (new task form + days dialog) ---- */
+.day-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.day-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--grid-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+.day-toggle:hover { border-color: var(--ink); color: var(--ink); }
+.day-toggle[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* ---- Days dialog ---- */
+.days-dialog {
+  width: min(360px, 92vw);
+  padding: 0;
+  border: 1px solid var(--grid-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--text);
+  box-shadow: 0 24px 60px -20px rgba(30, 42, 61, 0.45);
+}
+.days-dialog::backdrop { background: rgba(30, 42, 61, 0.35); }
+.days-dialog form { padding: 20px; }
+.days-dialog .panel-title { font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+.dialog-hint { margin: 0 0 14px; font-size: 14px; color: var(--text-muted); }
+.dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+/* "Are you sure?" dialog */
+.confirm-text { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text); }
+.panel button.danger { background: #b42318; }
+.panel button.danger:hover { background: #912018; }
+
+/* ---- Tag bank ---- */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tag-list .no-tags { color: var(--text-muted); font-size: 13px; }
+
+/* A tag "chip". Text color is set by script.js for readability. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag-list .tag { cursor: pointer; }
+.tag-list .tag.editing { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--ink); }
+
+.tag-delete {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.14);
+  color: inherit;
+  font-size: 10px;
+  line-height: 18px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.tag-delete:hover { opacity: 1; background: rgba(0, 0, 0, 0.28); }
+
+.tag-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.tag-form input[type="text"] { width: 160px; }
+
+.color-picker { display: flex; gap: 6px; }
+
+.color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--page);
+}
+.color-dot.selected { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--ink); }
 
 /* ---- Phone ---- */
 @media (max-width: 640px) {
   :root {
-    --cell: 40px;          /* bigger touch targets */
-    --cat-col: 84px;
+    --cell: 42px;       /* bigger touch targets */
+    --cat-col: 66px;
+    --name-col: 88px;
+    --row: 48px;
   }
-  /* On the phone the table comes first, the tools go below it */
-  body { padding: 16px 10px 32px; display: flex; flex-direction: column; }
-  .top        { order: 0; }
-  .table-wrap { order: 1; }
-  .empty      { order: 2; }
-  .legend     { order: 3; margin-top: 10px; }
-  .toolbar    { order: 4; margin-top: 4px; width: 100%; }
-  .top { gap: 12px; margin-bottom: 16px; }
-  .top h1 { min-width: 0; font-size: 26px; }
-  .panel { flex-basis: 100%; }
-  .tag-form input[type="text"] { flex: 1 1 120px; width: auto; }
-  .task-name { min-width: 104px; padding: 6px 8px; font-size: 14px; }
+  .view-week .top h1 { font-size: 22px; min-width: 0; }
+  .view-controls { justify-content: space-between; }
+  .week-table .day-cell { min-width: 42px; font-size: 18px; }
+  .week-table .day-long { display: none; }
+  .week-table .day-short { display: block; }
+  .legend-lead { flex-basis: 100%; text-align: center; }
+  .resize-handle { height: 24px; }   /* easier to grab with a finger */
+  body { padding: 16px 10px 36px; }
+  .top { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .month-nav { justify-content: space-between; }
+  .top h1 { min-width: 0; font-size: 30px; }
+  .legend { justify-content: center; gap: 6px 12px; font-size: 12px; margin: 0; }
   .category { padding: 6px 4px; }
+  .task-name { max-width: 108px; padding: 4px 8px; font-size: 14px; }
   .tag-select { font-size: 11px; padding: 0 4px; }
-  .delete-btn { opacity: 0.6; }   /* no hover on touch screens */
+  .delete-btn { opacity: 0.5; }   /* no hover on touch screens */
+  .toolbar { margin-top: 24px; gap: 24px; }
+  .panel { flex-basis: 100%; }
+  .tag-form input[type="text"] { flex: 1 1 140px; width: auto; }
+  .panel input[type="text"], .panel select { font-size: 16px; } /* stops iPhone zoom */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
